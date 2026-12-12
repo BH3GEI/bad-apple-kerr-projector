@@ -1,0 +1,6 @@
+out/
+frames/
+*.mp4
+*.m4a
+__pycache__/
+src/kerr
