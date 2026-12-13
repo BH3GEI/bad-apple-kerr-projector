@@ -104,10 +104,10 @@ def encode(k0, k1, path, q=3, bitrate='20M', audio=True, log=None):
     stats = []
     for k in range(k0, k1):
         p.stdin.write(frame(pj, k, static, q).tobytes())
-        stats.append((k, pj.n, pj.n_in, pj.n_out, pj.cap_frac, float(pj.last_E.mean()), pj.fit_rms))
+        stats.append((k, pj.n, pj.n_in, pj.n_out, pj.cap_frac, float(pj.last_E.mean()), pj.fit_rms, pj.fit_its))
         if (k - k0) % 30 == 0: print(k, f'{time.time() - t0:.1f}s', stats[-1], flush=True)
     p.stdin.close(); p.wait()
-    if log: np.savetxt(log, np.array(stats), fmt='%.6g', header='frame n n_in n_out captured_frac mean_irradiance ext_fit_rms_px')
+    if log: np.savetxt(log, np.array(stats), fmt='%.6g', header='frame n n_in n_out captured_frac mean_irradiance ext_fit_rms_px fit_iters')
 
 
 if __name__ == '__main__':
