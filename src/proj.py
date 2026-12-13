@@ -106,6 +106,8 @@ def lens_fields(T):
     # kappa = div(alpha)/2 by central differences
     dax = torch.zeros_like(ax); day = torch.zeros_like(ay)
     dax[:, 1:-1] = (ax[:, 2:] - ax[:, :-2]) / 2; day[1:-1] = (ay[:-2] - ay[2:]) / 2
+    dax[:, 0] = ax[:, 1] - ax[:, 0]; dax[:, -1] = ax[:, -1] - ax[:, -2]      # one-sided at the border (fix: border kappa was 0)
+    day[0] = ay[0] - ay[1]; day[-1] = ay[-2] - ay[-1]
     kappa = 0.5 * (dax + day)
     return torch.stack([ax, ay]), kappa
 
