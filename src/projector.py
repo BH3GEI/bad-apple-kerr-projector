@@ -9,6 +9,8 @@ B = 8                    # outer-mass block size (lens px)
 THE = 0.4                # Einstein radius of every hole (lens px)
 SHADOW = 0.08            # shadow radius / Einstein radius
 FLOOR = 0.06             # irradiance floor of the dark parts in the design target
+FIT_TOL = 0.8            # px rms: continue the external-band fit until below this
+FIT_MAX = 300
 
 
 class Projector:
@@ -61,11 +63,14 @@ class Projector:
         w = self.w_out.clone().requires_grad_(True)
         opt = torch.optim.Adam([w], lr=0.05)
         mask = (~self.inside).float()
-        for _ in range(fit_iters):
+        it = 0
+        while True:                                   # adaptive: at least fit_iters, continue until rms <= FIT_TOL (max FIT_MAX)
             ko = Fn.softplus(w).repeat_interleave(B, 0).repeat_interleave(B, 1) * mask
             a = P.iso_deflection(ko)[:, PAD:PAD + H, PAD:PAD + W]
             loss = (a - tgt).pow(2).sum(0).mean()
-            opt.zero_grad(); loss.backward(); opt.step()
+            opt.zero_grad(); loss.backward(); opt.step(); it += 1
+            if it >= fit_iters and (it >= FIT_MAX or (it % 20 == 0 and float(loss.detach().sqrt()) <= FIT_TOL)): break
+        self.fit_its = it
         self.w_out = w.detach()
         ko = (Fn.softplus(self.w_out).repeat_interleave(B, 0).repeat_interleave(B, 1) * mask).detach()
         self.kbig = big0 + ko
